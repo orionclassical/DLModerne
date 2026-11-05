@@ -16,7 +16,7 @@ export function MaterialRow({
 }: MaterialRowProps) {
   const textBlock = (
     <div
-      className={`bg-brown flex flex-col justify-center items-center text-center px-8 py-16 min-h-[220px] order-1 ${
+      className={`bg-brown flex flex-col justify-center items-center text-center px-4 py-16 min-h-[220px] order-1 ${
         imagePosition === "left" ? "md:order-2" : "md:order-1"
       }`}
     >

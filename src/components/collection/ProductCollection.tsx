@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Minus, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { products, productColors, productMaterials, type Product } from "@/lib/products";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCart } from "@/context/CartContext";
 
 export function ProductCollection() {
   const { t } = useLanguage();
@@ -249,80 +250,15 @@ export function ProductCollection() {
         <div>
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
-              {filteredProducts.map((product) => {
-                const variantCount = variantCounts.get(product.code) ?? 1;
-
-                return (
-                  <Link
-                    key={product.code}
-                    href={`/collection/${encodeURIComponent(product.code)}.html`}
-                    className=""
-                  >
-                  <article
-                    className="group overflow-hidden rounded-3xl border border-title/10 bg-light shadow-[0_16px_32px_rgba(18,38,28,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(18,38,28,0.12)]"
-                  >
-                    <div className="relative h-48 overflow-hidden bg-light sm:h-44 lg:h-60">
-                      <div className="absolute inset-0 bg-linear-to-t from-black/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                      <Image
-                        src={product.imagePath}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        quality={80}
-                        loading="lazy"
-                        className="object-contain p-4 transition-transform duration-500 group-hover:scale-[1.03] sm:p-5"
-                      />
-                    </div>
-
-                    <div className="space-y-2 p-3 sm:space-y-3 sm:p-4 border-t border-button/10">
-                      <div className="flex min-w-0 items-start justify-between gap-2 sm:gap-3">
-                        <div className="min-w-0">
-                          <p className="font-button text-[9px] tracking-[0.18em] uppercase text-title/60">
-                            {product.code}
-                          </p>
-                          <h2 className="mt-1 truncate font-display text-base font-bold text-title sm:text-2xl">
-                            {product.name}
-                          </h2>
-                        </div>
-                        <p className="shrink-0 font-display text-base font-bold text-title sm:text-xl">
-                          {product.price}
-                        </p>
-                      </div>
-
-                      <div className="space-y-1.5 font-body text-xs text-paragraph sm:text-sm">
-                        <p>
-                          <span className="font-button text-[9px] tracking-[0.18em] uppercase text-title/70 mr-2">
-                            {t.collection.material}
-                          </span>
-                          {materialLabel(product.material)}
-                        </p>
-                        <p>
-                          <span className="font-button text-[9px] tracking-[0.18em] uppercase text-title/70 mr-2">
-                            {t.collection.color}
-                          </span>
-                          {colorLabel(product.color)}
-                        </p>
-                        <p>
-                          <span className="font-button text-[9px] tracking-[0.18em] uppercase text-title/70 mr-2">
-                            {t.collection.variants}
-                          </span>
-                          {variantCount}
-                        </p>
-                      </div>
-
-                      <div className="pt-1">
-                        {/* <Link
-                          href={`/collection/${encodeURIComponent(product.code)}.html`}
-                          className="flex justify-center rounded-sm bg-button px-4 py-2.5 font-button text-[10px] tracking-[0.18em] uppercase text-button-text transition-opacity hover:opacity-90 sm:px-5 sm:py-3"
-                        >
-                          View details
-                        </Link> */}
-                      </div>
-                    </div>
-                  </article>
-                  </Link>
-                );
-              })}
+              {filteredProducts.map((product) => (
+                <CollectionProductCard
+                  key={product.code}
+                  product={product}
+                  variantCount={variantCounts.get(product.code) ?? 1}
+                  materialLabel={materialLabel}
+                  colorLabel={colorLabel}
+                />
+              ))}
             </div>
           ) : (
             <div className="rounded-4xl border border-dashed border-title/20 bg-brown/40 px-6 py-16 text-center">
@@ -335,6 +271,113 @@ export function ProductCollection() {
         </div>
       </div>
     </section>
+  );
+}
+
+function CollectionProductCard({
+  product,
+  variantCount,
+  materialLabel,
+  colorLabel,
+}: {
+  product: Product;
+  variantCount: number;
+  materialLabel: (value: string) => string;
+  colorLabel: (value: string) => string;
+}) {
+  const { t } = useLanguage();
+  const { addItem, hasItem } = useCart();
+  const [quantity, setQuantity] = useState(1);
+  const alreadyInCart = hasItem(product.imagePath);
+
+  return (
+    <article className="group overflow-hidden rounded-3xl border border-title/10 bg-light shadow-[0_16px_32px_rgba(18,38,28,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(18,38,28,0.12)]">
+      <Link href={`/collection/${encodeURIComponent(product.code)}`} className="block">
+        <div className="relative h-48 overflow-hidden bg-light sm:h-44 lg:h-60">
+          <div className="absolute inset-0 bg-linear-to-t from-black/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          <Image
+            src={product.imagePath}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            quality={80}
+            loading="lazy"
+            className="object-contain p-4 transition-transform duration-500 group-hover:scale-[1.03] sm:p-5"
+          />
+        </div>
+
+        <div className="space-y-2 border-t border-button/10 p-3 sm:space-y-3 sm:p-4">
+          <div className="flex min-w-0 items-start justify-between gap-2 sm:gap-3">
+            <div className="min-w-0">
+              <p className="font-button text-[9px] tracking-[0.18em] uppercase text-title/60">
+                {product.code}
+              </p>
+              <h2 className="mt-1 truncate font-display text-base font-bold text-title sm:text-2xl">
+                {product.name}
+              </h2>
+            </div>
+            <p className="shrink-0 font-display text-base font-bold text-title sm:text-xl">
+              {product.price}
+            </p>
+          </div>
+
+          <div className="space-y-1.5 font-body text-xs text-paragraph sm:text-sm">
+            <p>
+              <span className="mr-2 font-button text-[9px] tracking-[0.18em] uppercase text-title/70">
+                {t.collection.material}
+              </span>
+              {materialLabel(product.material)}
+            </p>
+            <p>
+              <span className="mr-2 font-button text-[9px] tracking-[0.18em] uppercase text-title/70">
+                {t.collection.color}
+              </span>
+              {colorLabel(product.color)}
+            </p>
+            <p>
+              <span className="mr-2 font-button text-[9px] tracking-[0.18em] uppercase text-title/70">
+                {t.collection.variants}
+              </span>
+              {variantCount}
+            </p>
+          </div>
+        </div>
+      </Link>
+
+      <div className="flex flex-col gap-2 px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="inline-flex h-11 w-full items-center justify-between border border-title/20">
+          <button
+            type="button"
+            aria-label={`${t.cart.quantity}: ${product.name} -`}
+            disabled={quantity <= 1 || alreadyInCart}
+            onClick={() => setQuantity((value) => value - 1)}
+            className="inline-flex h-10 w-12 items-center justify-center text-title disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
+          <span className="min-w-8 text-center font-body text-sm" aria-live="polite">
+            {quantity}
+          </span>
+          <button
+            type="button"
+            aria-label={`${t.cart.quantity}: ${product.name} +`}
+            disabled={quantity >= 99 || alreadyInCart}
+            onClick={() => setQuantity((value) => value + 1)}
+            className="inline-flex h-10 w-12 items-center justify-center text-title disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <button
+          type="button"
+          disabled={alreadyInCart}
+          onClick={() => addItem(product, quantity)}
+          className="min-h-11 w-full bg-title px-2 font-button text-[9px] tracking-widest uppercase text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-title/60 sm:text-[10px]"
+        >
+          {alreadyInCart ? t.cart.alreadyInCart : t.cart.addToCart}
+        </button>
+      </div>
+    </article>
   );
 }
 

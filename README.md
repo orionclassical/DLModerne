@@ -50,6 +50,23 @@ Systems that could possibly help Tita Lapel for customer support/service
 - Chatting Function
 - Checkout Function
 
+### Cart order requests
+
+The cart is stored in the visitor's browser. Sending an order request requires a Supabase project and a verified Resend sender domain. The form creates a private `order_requests` row and the Edge Function emails the shop; it does not take payment or confirm stock.
+
+1. Copy `.env.example` to `.env.local` and set the Supabase project URL and publishable/anon key.
+2. Link the Supabase CLI to the project and apply the database migration with `npx supabase db push`.
+3. Verify a sender domain with Resend, then set the Edge Function secrets:
+
+	```sh
+	npx supabase secrets set RESEND_API_KEY=... ORDER_TO_EMAIL=... ORDER_FROM_EMAIL=...
+	```
+
+4. Deploy the email functions with `npx supabase functions deploy submit-order` and `npx supabase functions deploy send-contact-message`.
+5. Rebuild and upload the static `out/` directory to IONOS after setting the public environment values.
+
+The order function keeps order data behind row-level security, validates submissions, limits each IP hash to five requests per 15 minutes, and stores whether the email was sent. The contact form uses the same rate limit. Never put a Supabase service-role key or Resend API key in `.env.local` or frontend code.
+
 **PAGES**
 
 Pages expected to be in DLModerne

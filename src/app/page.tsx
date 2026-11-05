@@ -12,13 +12,13 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main className="pt-[72px]">
+      <main className="pt-18">
         <Hero />
         <FeatureHighlights />
         <ShopByStyle />
-        <ContactSection />
         <SabutanIntro />
         <MaterialsList />
+        <ContactSection />
       </main>
       <Footer />
     </>

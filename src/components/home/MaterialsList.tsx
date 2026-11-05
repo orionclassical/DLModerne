@@ -35,9 +35,9 @@ export function MaterialsList() {
   ];
 
   return (
-    <section id="materials" className="scroll-mt-15 px-15 bg-light py-20">
-      <div className="text-center mb-14 px-6">
-        <h2 className="font-display font-bold text-2xl sm:text-3xl text-title mb-4">
+    <section id="materials" className="scroll-mt-15 px-8 bg-light py-20">
+      <div className="text-center mb-14">
+        <h2 className="font-display font-bold text-2xl sm:text-3xl text-title mb-4 max-[321px]:text-[1.3rem]">
           {t.materialsSection.heading1}
           <br />
           {t.materialsSection.heading2}

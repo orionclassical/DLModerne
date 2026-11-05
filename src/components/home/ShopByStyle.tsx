@@ -67,8 +67,8 @@ export function ShopByStyle() {
 
   return (
     <section id="collection" className="scroll-mt-22 bg-light py-20">
-      <div className="mx-auto max-w-6xl px-6 text-center mb-12">
-        <h2 className="font-display font-bold text-2xl sm:text-3xl text-title mb-4">
+      <div className="mx-auto max-w-6xl px-8 text-center mb-12">
+        <h2 className="font-display font-bold text-2xl sm:text-3xl text-title mb-4 max-[321px]:text-[1.3rem]">
           {t.shop.heading}
         </h2>
         <p className="font-body text-sm text-paragraph max-w-xl mx-auto leading-relaxed">

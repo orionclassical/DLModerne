@@ -1,23 +1,25 @@
 // src/components/layout/Header.tsx
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import { Globe, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { Globe, Menu, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useCart } from "@/context/CartContext";
 
 export function Header() {
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
+  const { itemCount } = useCart();
 
   const navLinks = [
     { label: t.nav.home, href: "/" },
-    { label: t.nav.collection, href: "/collection.html" },
+    { label: t.nav.collection, href: "/collection" },
     // { label: t.nav.contact, href: "/#contact" },
     // { label: t.nav.materials, href: "/#materials" },
-    { label: t.nav.aboutme, href: "/about.html" },
+    { label: t.nav.aboutme, href: "/about" },
   ];
 
   const languages = [
@@ -54,6 +56,18 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-4">
+          <Link
+            href="/cart"
+            aria-label={`${t.nav.cart} (${itemCount})`}
+            className="relative inline-flex h-9 w-9 items-center justify-center text-title"
+          >
+            <ShoppingBag className="h-5 w-5" strokeWidth={1.6} />
+            {itemCount > 0 && (
+              <span className="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-title px-1 text-[10px] font-semibold text-white">
+                {itemCount > 99 ? "99+" : itemCount}
+              </span>
+            )}
+          </Link>
           <div className="relative">
             <button
               onClick={() => setIsLangOpen((prev) => !prev)}

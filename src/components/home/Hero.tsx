@@ -8,7 +8,7 @@ export function Hero() {
   const { t } = useLanguage();
   return (
     <section id="hero" className="scroll-mt-24 relative bg-gradient-to-r from-[#F1FFE8] from-35% to-[#AAD3AB] to-100% overflow-hidden">
-      <div className="mx-auto max-w-6xl px-4 xs:px-6 py-12 xs:py-16 md:py-20 grid md:grid-cols-2 gap-10 md:gap-12 items-center text-center">
+      <div className="mx-auto max-w-6xl px-4 xs:px-8 py-12 xs:py-16 md:py-20 grid md:grid-cols-2 gap-10 md:gap-12 items-center text-center">
         {/* Left: text content */}
         <div className="text-center md:text-left z-10 relative">
           <p className="font-body text-xs xs:text-sm text-paragraph mb-3 xs:mb-4">
@@ -22,7 +22,7 @@ export function Hero() {
             {t.hero.description}
           </p>
           <Link
-            href="/collection.html"
+            href="/collection"
             className="inline-block font-button text-xs xs:text-sm bg-button font-medium text-button-text cursor-pointer px-5 xs:px-6 py-2.5 xs:py-3 rounded-sm hover:opacity-90 transition-opacity"
           >
             {t.hero.cta}
