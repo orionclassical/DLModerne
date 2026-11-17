@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 
 type ProductCardProps = {
   name: string;
@@ -15,12 +14,12 @@ export function ProductCard({ name, code, imagePath, viewLabel }: ProductCardPro
         <Image src={imagePath} alt={name} fill className="object-cover" />
       </div>
       <div>
-        <Link
-          href={`/collection/${encodeURIComponent(code)}`}
+        <a
+          href={`/collection/${encodeURIComponent(code)}.html`}
           className="inline-block font-button text-xs bg-button cursor-pointer text-button-text px-5 py-2 rounded-sm self-start hover:opacity-90 transition-opacity"
         >
           {viewLabel}
-        </Link>
+        </a>
       </div>
     </div>
   );

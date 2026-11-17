@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, HeartHandshake, Leaf, Palette, Sparkles } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -19,13 +18,14 @@ export function AboutMePage() {
                 <span className="mt-2 block text-[#3E7A4C]">{t.about.titleLine2}</span>
               </h1>
               <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:gap-4">
-                <Link
-                  href="/"
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a
+                  href="/index.html"
                   className="inline-flex w-full items-center justify-center gap-2 bg-button px-4 py-3 text-center font-button text-[10px] tracking-[0.12em] text-button-text transition-opacity hover:opacity-90 sm:w-auto sm:px-6 sm:text-xs sm:tracking-[0.18em]"
                 >
                   {t.about.backHome}
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </a>
                 <a
                   href="#story"
                   className="inline-flex w-full items-center justify-center border border-title/25 bg-white/60 px-4 py-3 text-center font-button text-[10px] tracking-[0.12em] text-title transition-colors hover:bg-white sm:w-auto sm:px-6 sm:text-xs sm:tracking-[0.18em]"
@@ -83,12 +83,12 @@ export function AboutMePage() {
             {t.about.journeyHeading}
           </h2>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:mt-8 sm:flex-row sm:gap-4">
-            <Link
-              href="/collection"
+            <a
+              href="/collection.html"
               className="inline-flex w-full items-center justify-center border border-white/30 bg-button px-4 py-3 text-center font-button text-[10px] tracking-[0.12em] transition-colors sm:w-auto sm:px-6 sm:text-xs sm:tracking-[0.18em]"
             >
               {t.about.exploreCollection}
-            </Link>
+            </a>
             {/* <a
               href="#top"
               className="inline-flex items-center bg-button justify-center border border-white/30 px-6 py-3 font-button text-xs tracking-[0.18em] transition-colors"

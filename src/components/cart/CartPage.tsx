@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -47,12 +46,12 @@ export function CartPage() {
         <div className="py-16 text-center">
           <h2 className="font-display text-3xl font-bold text-title">{t.cart.emptyTitle}</h2>
           <p className="mt-3 font-body text-base text-paragraph/75">{t.cart.emptyDescription}</p>
-          <Link
-            href="/collection"
+          <a
+            href="/collection.html"
             className="mt-7 inline-flex items-center justify-center bg-title px-6 py-3 font-button text-xs tracking-[0.14em] uppercase text-white transition-opacity hover:opacity-90"
           >
             {t.cart.continueShopping}
-          </Link>
+          </a>
         </div>
       ) : (
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.7fr)]">
@@ -119,12 +118,12 @@ export function CartPage() {
                 </article>
               ))}
             </div>
-            <Link
-              href="/collection"
+            <a
+              href="/collection.html"
               className="mt-5 inline-block font-button text-[10px] tracking-[0.16em] uppercase text-title underline underline-offset-4"
             >
               {t.cart.continueShopping}
-            </Link>
+            </a>
           </div>
 
           <div className="lg:sticky lg:top-24">
@@ -137,12 +136,12 @@ export function CartPage() {
               <p className="mt-4 font-body text-xs leading-relaxed text-paragraph/75">
                 {t.cart.orderDisclaimer}
               </p>
-              <Link
-                href="/checkout"
+              <a
+                href="/checkout.html"
                 className="mt-6 inline-flex min-h-12 w-full items-center justify-center bg-title px-4 py-3 text-center font-button text-xs tracking-[0.14em] uppercase text-white transition-opacity hover:opacity-90"
               >
                 {t.cart.continueToCheckout}
-              </Link>
+              </a>
             </div>
           </div>
         </div>

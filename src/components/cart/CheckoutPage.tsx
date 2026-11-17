@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -143,22 +142,22 @@ export function CheckoutPage() {
       <section className="mx-auto max-w-3xl px-4 py-12 text-center sm:px-6 lg:px-8">
         <h1 className="font-display text-4xl font-bold text-title">{t.cart.emptyTitle}</h1>
         <p className="mt-3 font-body text-base text-paragraph/75">{t.cart.emptyDescription}</p>
-        <Link
-          href="/cart"
+        <a
+          href="/cart.html"
           className="mt-7 inline-flex min-h-12 items-center justify-center bg-title px-6 py-3 font-button text-xs tracking-[0.14em] uppercase text-white"
         >
           {t.cart.backToCart}
-        </Link>
+        </a>
       </section>
     );
   }
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <Link href="/cart" className="mb-6 inline-flex items-center gap-2 font-button text-[10px] tracking-[0.14em] uppercase text-title">
+      <a href="/cart.html" className="mb-6 inline-flex items-center gap-2 font-button text-[10px] tracking-[0.14em] uppercase text-title">
         <ArrowLeft className="h-4 w-4" />
         {t.cart.backToCart}
-      </Link>
+      </a>
       <div className="mb-8 flex items-end justify-between gap-4 border-b border-title/10 pb-5">
         <h1 className="font-display text-4xl font-bold leading-none text-title sm:text-5xl">
           {t.cart.checkoutTitle}

@@ -26,7 +26,6 @@ The following are the technologies that I have used
 * **Row Level Security (RLS):** Database-level security enforcing privacy per user.
 * **Supabase Storage:** Blob storage for user-uploaded recipe images.
 
-
 * **`@supabase/ssr` & `@supabase/supabase-js`:** Official Supabase client libraries for Next.js App Router server and client components.
 
 ### Development & Workspace Environment
@@ -57,11 +56,9 @@ The cart is stored in the visitor's browser. Sending an order request requires a
 1. Copy `.env.example` to `.env.local` and set the Supabase project URL and publishable/anon key.
 2. Link the Supabase CLI to the project and apply the database migration with `npx supabase db push`.
 3. Verify a sender domain with Resend, then set the Edge Function secrets:
-
 	```sh
 	npx supabase secrets set RESEND_API_KEY=... ORDER_TO_EMAIL=... ORDER_FROM_EMAIL=...
 	```
-
 4. Deploy the email functions with `npx supabase functions deploy submit-order` and `npx supabase functions deploy send-contact-message`.
 5. Rebuild and upload the static `out/` directory to IONOS after setting the public environment values.
 
@@ -93,7 +90,6 @@ Main Colors
 
 - #FFFDFB
 - #FFF4E9
-
 
 ***Font Styles***
 Playfair Display SC - Titles

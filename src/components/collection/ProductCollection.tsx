@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Minus, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { products, productColors, productMaterials, type Product } from "@/lib/products";
 import { useLanguage } from "@/context/LanguageContext";
@@ -292,7 +291,7 @@ function CollectionProductCard({
 
   return (
     <article className="group overflow-hidden rounded-3xl border border-title/10 bg-light shadow-[0_16px_32px_rgba(18,38,28,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(18,38,28,0.12)]">
-      <Link href={`/collection/${encodeURIComponent(product.code)}`} className="block">
+      <a href={`/collection/${encodeURIComponent(product.code)}.html`} className="block">
         <div className="relative h-48 overflow-hidden bg-light sm:h-44 lg:h-60">
           <div className="absolute inset-0 bg-linear-to-t from-black/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           <Image
@@ -342,7 +341,7 @@ function CollectionProductCard({
             </p>
           </div>
         </div>
-      </Link>
+      </a>
 
       <div className="flex flex-col gap-2 px-3 pb-3 sm:px-4 sm:pb-4">
         <div className="inline-flex h-11 w-full items-center justify-between border border-title/20">

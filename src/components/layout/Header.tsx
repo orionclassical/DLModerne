@@ -2,7 +2,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { Globe, Menu, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -15,11 +14,11 @@ export function Header() {
   const { itemCount } = useCart();
 
   const navLinks = [
-    { label: t.nav.home, href: "/" },
-    { label: t.nav.collection, href: "/collection" },
+    { label: t.nav.home, href: "/index.html" },
+    { label: t.nav.collection, href: "/collection.html" },
     // { label: t.nav.contact, href: "/#contact" },
     // { label: t.nav.materials, href: "/#materials" },
-    { label: t.nav.aboutme, href: "/about" },
+    { label: t.nav.aboutme, href: "/about.html" },
   ];
 
   const languages = [
@@ -30,7 +29,8 @@ export function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full bg-light border-b border-black/5">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 cursor-auto">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/index.html" className="flex items-center gap-2 cursor-auto">
           <div className="w-10 h-10 rounded-full cursor-pointer border border-brown overflow-hidden">
             <Image
               src="/img/logo.jpg"
@@ -40,24 +40,24 @@ export function Header() {
               className="w-full h-full object-cover rounded-full"
             />
           </div>
-        </Link>
+        </a>
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <Link
+            <a
               key={link.href}
               href={link.href}
               className="font-button text-xs tracking-wider text-paragraph hover:text-title transition-colors"
             >
               {link.label}
-            </Link>
+            </a>
           ))}
         </nav>
 
         <div className="flex items-center gap-4">
-          <Link
-            href="/cart"
+          <a
+            href="/cart.html"
             aria-label={`${t.nav.cart} (${itemCount})`}
             className="relative inline-flex h-9 w-9 items-center justify-center text-title"
           >
@@ -67,7 +67,7 @@ export function Header() {
                 {itemCount > 99 ? "99+" : itemCount}
               </span>
             )}
-          </Link>
+          </a>
           <div className="relative">
             <button
               onClick={() => setIsLangOpen((prev) => !prev)}
@@ -125,14 +125,14 @@ export function Header() {
       >
         <nav className="flex flex-col items-center gap-1 px-4 pb-4">
           {navLinks.map((link) => (
-            <Link
+            <a
               key={link.href}
               href={link.href}
               onClick={() => setIsMenuOpen(false)}
               className="w-full text-center py-3 font-button text-xs tracking-wider text-paragraph hover:text-title hover:bg-brown-background rounded-sm transition-colors"
             >
               {link.label}
-            </Link>
+            </a>
           ))}
         </nav>
       </div>
