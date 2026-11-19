@@ -25,7 +25,6 @@ The following are the technologies that I have used
 * **Supabase Auth:** Built-in authentication service for user Log In / Sign Up.
 * **Row Level Security (RLS):** Database-level security enforcing privacy per user.
 * **Supabase Storage:** Blob storage for user-uploaded recipe images.
-
 * **`@supabase/ssr` & `@supabase/supabase-js`:** Official Supabase client libraries for Next.js App Router server and client components.
 
 ### Development & Workspace Environment
