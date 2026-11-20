@@ -193,18 +193,3 @@ export function OrderConfirmationEmail({
     </Html>
   );
 }
-
-const EmailWithPreviewProps = Object.assign(OrderConfirmationEmail, {
-  PreviewProps: {
-    customerName: "Alex",
-    orderNumber: "07",
-    language: "en",
-    deliveryAddress: "12 Example Street, 64283 Darmstadt, Germany",
-    items: [
-      { code: "BRM01", name: "Diva", quantity: 1, unitPrice: 130 },
-      { code: "BAP02", name: "Luna", quantity: 2, unitPrice: 110 },
-    ],
-  } satisfies OrderConfirmationEmailProps,
-});
-
-export default EmailWithPreviewProps;

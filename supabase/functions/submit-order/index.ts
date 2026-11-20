@@ -6,6 +6,10 @@ import {
   OrderConfirmationEmail,
   type OrderConfirmationEmailProps,
 } from "../../../src/emails/order-confirmation.tsx";
+import {
+  OrderRequestEmail,
+  type OrderRequestEmailProps,
+} from "../../../src/emails/order-request.tsx";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,19 +32,6 @@ async function hashIp(ip: string, secret: string) {
 
 function parsePrice(price: string) {
   return Number(price.replace(/[^\d,.-]/g, "").replace(",", "."));
-}
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-    return entities[character];
-  });
 }
 
 Deno.serve(async (request) => {
@@ -251,22 +242,22 @@ Deno.serve(async (request) => {
   ].join("\n");
 
   const adminSubject = language === "de" ? `Neue Bestellanfrage von ${name}` : `New order request from ${name}`;
-
-  const adminHtml = `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111827;">
-      <h2 style="margin-bottom: 12px;">${language === "de" ? "Neue Bestellanfrage" : "New order request"}</h2>
-      <p><strong>${language === "de" ? "Bestellnummer" : "Order number"}:</strong> ${escapeHtml(orderNumber)}</p>
-      <p><strong>${language === "de" ? "Name" : "Name"}:</strong> ${escapeHtml(name)}</p>
-      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-      <p><strong>${language === "de" ? "Telefon" : "Phone"}:</strong> ${escapeHtml(phone || "Not provided")}</p>
-      <p><strong>${language === "de" ? "Lieferadresse" : "Delivery address"}:</strong> ${escapeHtml(deliveryAddress)}</p>
-      <p><strong>${language === "de" ? "E-Mail-Angebote" : "Email offers"}:</strong> ${receiveOffers ? "Yes" : "No"}</p>
-      <p><strong>${language === "de" ? "Nachricht" : "Message"}:</strong> ${escapeHtml(message || "None")}</p>
-      <p><strong>${language === "de" ? "Produkte" : "Products"}:</strong></p>
-      <pre style="white-space: pre-wrap; background: #f3f4f6; padding: 12px; border-radius: 8px;">${escapeHtml(itemLines)}</pre>
-      <p><strong>${language === "de" ? "Produktgesamtpreis (ohne Versand)" : "Product total (shipping excluded)"}:</strong> ${formatPrice(totalPrice)}</p>
-    </div>
-  `;
+  const adminEmailProps: OrderRequestEmailProps = {
+    customerName: name,
+    customerEmail: email,
+    customerPhone: phone,
+    orderNumber,
+    language,
+    deliveryAddress,
+    customerMessage: message,
+    receiveOffers,
+    items: safeItems.map(({ code, name: itemName, quantity, unitPrice }) => ({
+      code,
+      name: itemName,
+      quantity,
+      unitPrice,
+    })),
+  };
 
   const adminText = [
     language === "de" ? "Neue Bestellanfrage" : "New order request",
@@ -323,6 +314,9 @@ Deno.serve(async (request) => {
 
   if (orderToEmail && orderToEmail.trim() !== "" && orderToEmail.trim().toLowerCase() !== email.toLowerCase()) {
     try {
+      const adminHtml = await render(
+        createElement(OrderRequestEmail, adminEmailProps),
+      );
       await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
