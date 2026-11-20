@@ -1,0 +1,12 @@
+{
+  "imports": {
+    "react": "npm:react@19.2.8",
+    "react/jsx-runtime": "npm:react@19.2.8/jsx-runtime",
+    "react/jsx-dev-runtime": "npm:react@19.2.8/jsx-dev-runtime",
+    "react-email": "npm:react-email@6.11.14"
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  }
+}

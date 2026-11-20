@@ -1,4 +1,11 @@
+import { createElement } from "npm:react@19.2.8";
+import { render } from "npm:@react-email/render@2.3.1";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { products } from "../../../src/lib/products.ts";
+import {
+  OrderConfirmationEmail,
+  type OrderConfirmationEmailProps,
+} from "../../../src/emails/order-confirmation.tsx";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,6 +24,23 @@ async function hashIp(ip: string, secret: string) {
   const bytes = new TextEncoder().encode(`${secret}:${ip}`);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function parsePrice(price: string) {
+  return Number(price.replace(/[^\d,.-]/g, "").replace(",", "."));
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
 }
 
 Deno.serve(async (request) => {
@@ -39,23 +63,13 @@ Deno.serve(async (request) => {
     return respond(503, { error: "Order requests are temporarily unavailable" });
   }
 
-  let payload: {
-    name?: unknown;
-    email?: unknown;
-    phone?: unknown;
-    message?: unknown;
-    country?: unknown;
-    streetAddress?: unknown;
-    addressDetails?: unknown;
-    postalCode?: unknown;
-    city?: unknown;
-    receiveOffers?: unknown;
-    language?: unknown;
-    items?: unknown;
-  };
-
+  let payload: Record<string, unknown>;
   try {
-    payload = await request.json();
+    const body: unknown = await request.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return respond(400, { error: "Invalid request body" });
+    }
+    payload = body as Record<string, unknown>;
   } catch {
     return respond(400, { error: "Invalid request body" });
   }
@@ -96,21 +110,30 @@ Deno.serve(async (request) => {
     return respond(400, { error: "Please check the order details and try again" });
   }
 
-  const items = payload.items as Array<Record<string, unknown>>;
-  const safeItems: Array<{ productId: string; name: string; code: string; quantity: number }> = [];
+  const safeItems: Array<{
+    productId: string;
+    name: string;
+    code: string;
+    quantity: number;
+    unitPrice: number;
+  }> = [];
 
-  for (const item of items) {
+  for (const rawItem of payload.items) {
+    if (typeof rawItem !== "object" || rawItem === null || Array.isArray(rawItem)) {
+      return respond(400, { error: "The order contains an invalid product" });
+    }
+
+    const item = rawItem as Record<string, unknown>;
     const productId = typeof item.productId === "string" ? item.productId : "";
-    const productName = typeof item.name === "string" ? item.name.trim() : "";
-    const productCode = typeof item.code === "string" ? item.code.trim() : "";
     const quantity = item.quantity;
+    const product = products.find((entry) => entry.imagePath === productId);
+    const unitPrice = product ? parsePrice(product.price) : Number.NaN;
 
     if (
       !/^\/img\/collection\/[A-Za-z0-9._()-]+\.png$/.test(productId) ||
-      productName.length < 1 ||
-      productName.length > 100 ||
-      productCode.length < 1 ||
-      productCode.length > 60 ||
+      !product ||
+      !Number.isFinite(unitPrice) ||
+      unitPrice < 0 ||
       typeof quantity !== "number" ||
       !Number.isInteger(quantity) ||
       quantity < 1 ||
@@ -121,9 +144,10 @@ Deno.serve(async (request) => {
 
     safeItems.push({
       productId,
-      name: productName,
-      code: productCode,
+      name: product.name,
+      code: product.code,
       quantity,
+      unitPrice,
     });
   }
 
@@ -177,25 +201,40 @@ Deno.serve(async (request) => {
   }
 
   const orderNumber = String(order.order_number).padStart(2, "0");
+  const deliveryAddress = [
+    streetAddress,
+    addressDetails,
+    `${postalCode} ${city}`,
+    country,
+  ].filter(Boolean).join(", ");
+  const totalPrice = safeItems.reduce(
+    (total, item) => total + item.unitPrice * item.quantity,
+    0,
+  );
+  const formatPrice = (amount: number) =>
+    new Intl.NumberFormat(language === "de" ? "de-DE" : "en-GB", {
+      style: "currency",
+      currency: "EUR",
+    }).format(amount);
   const itemLines = safeItems
-    .map((item) => `- ${item.code} | ${item.name} | Quantity: ${item.quantity}`)
+    .map((item) =>
+      `- ${item.code} | ${item.name} | ${formatPrice(item.unitPrice)} each | Quantity: ${item.quantity} | Line total: ${formatPrice(item.unitPrice * item.quantity)}`
+    )
     .join("\n");
 
   const customerSubject = language === "de" ? "Ihre Bestellbestätigung" : "Your order confirmation";
-
-  const customerHtml = `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">
-      <h2 style="margin-bottom: 12px;">${language === "de" ? "Vielen Dank für Ihre Bestellung" : "Thank you for your order"}</h2>
-      <p>${language === "de" ? "Hallo" : "Hello"} ${name},</p>
-      <p>${language === "de" ? "Wir haben Ihre Bestellung erhalten und werden sie so schnell wie möglich bearbeiten." : "We have received your order and will process it as soon as possible."}</p>
-      <p><strong>${language === "de" ? "Bestellnummer" : "Order number"}:</strong> ${orderNumber}</p>
-      <p><strong>${language === "de" ? "Kontakt" : "Contact"}:</strong> ${email}</p>
-      <p><strong>${language === "de" ? "Lieferadresse" : "Delivery address"}:</strong> ${streetAddress}${addressDetails ? `, ${addressDetails}` : ""}, ${postalCode} ${city}, ${country}</p>
-      <p><strong>${language === "de" ? "Produkte" : "Products"}:</strong></p>
-      <pre style="white-space: pre-wrap; background: #f3f4f6; padding: 12px; border-radius: 8px;">${itemLines}</pre>
-      <p>${language === "de" ? "Wir senden Ihnen bald die endgültige Bestätigung und Lieferdetails." : "We will send you the final confirmation and delivery details shortly."}</p>
-    </div>
-  `;
+  const emailProps: OrderConfirmationEmailProps = {
+    customerName: name,
+    orderNumber,
+    language,
+    deliveryAddress,
+    items: safeItems.map(({ code, name: itemName, quantity, unitPrice }) => ({
+      code,
+      name: itemName,
+      quantity,
+      unitPrice,
+    })),
+  };
 
   const customerText = [
     language === "de" ? "Vielen Dank für Ihre Bestellung" : "Thank you for your order",
@@ -203,10 +242,12 @@ Deno.serve(async (request) => {
     `${language === "de" ? "Wir haben Ihre Bestellung erhalten." : "We have received your order."}`,
     `${language === "de" ? "Bestellnummer" : "Order number"}: ${orderNumber}`,
     `${language === "de" ? "Kontakt" : "Contact"}: ${email}`,
-    `${language === "de" ? "Lieferadresse" : "Delivery address"}: ${streetAddress}${addressDetails ? `, ${addressDetails}` : ""}, ${postalCode} ${city}, ${country}`,
+    `${language === "de" ? "Lieferadresse" : "Delivery address"}: ${deliveryAddress}`,
     "",
     language === "de" ? "Produkte:" : "Products:",
     itemLines,
+    "",
+    `${language === "de" ? "Produktgesamtpreis (ohne Versand)" : "Product total (shipping excluded)"}: ${formatPrice(totalPrice)}`,
   ].join("\n");
 
   const adminSubject = language === "de" ? `Neue Bestellanfrage von ${name}` : `New order request from ${name}`;
@@ -214,15 +255,16 @@ Deno.serve(async (request) => {
   const adminHtml = `
     <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111827;">
       <h2 style="margin-bottom: 12px;">${language === "de" ? "Neue Bestellanfrage" : "New order request"}</h2>
-      <p><strong>${language === "de" ? "Bestellnummer" : "Order number"}:</strong> ${orderNumber}</p>
-      <p><strong>${language === "de" ? "Name" : "Name"}:</strong> ${name}</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>${language === "de" ? "Telefon" : "Phone"}:</strong> ${phone || "Not provided"}</p>
-      <p><strong>${language === "de" ? "Lieferadresse" : "Delivery address"}:</strong> ${streetAddress}${addressDetails ? `, ${addressDetails}` : ""}, ${postalCode} ${city}, ${country}</p>
+      <p><strong>${language === "de" ? "Bestellnummer" : "Order number"}:</strong> ${escapeHtml(orderNumber)}</p>
+      <p><strong>${language === "de" ? "Name" : "Name"}:</strong> ${escapeHtml(name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <p><strong>${language === "de" ? "Telefon" : "Phone"}:</strong> ${escapeHtml(phone || "Not provided")}</p>
+      <p><strong>${language === "de" ? "Lieferadresse" : "Delivery address"}:</strong> ${escapeHtml(deliveryAddress)}</p>
       <p><strong>${language === "de" ? "E-Mail-Angebote" : "Email offers"}:</strong> ${receiveOffers ? "Yes" : "No"}</p>
-      <p><strong>${language === "de" ? "Nachricht" : "Message"}:</strong> ${message || "None"}</p>
+      <p><strong>${language === "de" ? "Nachricht" : "Message"}:</strong> ${escapeHtml(message || "None")}</p>
       <p><strong>${language === "de" ? "Produkte" : "Products"}:</strong></p>
-      <pre style="white-space: pre-wrap; background: #f3f4f6; padding: 12px; border-radius: 8px;">${itemLines}</pre>
+      <pre style="white-space: pre-wrap; background: #f3f4f6; padding: 12px; border-radius: 8px;">${escapeHtml(itemLines)}</pre>
+      <p><strong>${language === "de" ? "Produktgesamtpreis (ohne Versand)" : "Product total (shipping excluded)"}:</strong> ${formatPrice(totalPrice)}</p>
     </div>
   `;
 
@@ -238,11 +280,16 @@ Deno.serve(async (request) => {
     "",
     language === "de" ? "Produkte:" : "Products:",
     itemLines,
+    "",
+    `${language === "de" ? "Produktgesamtpreis (ohne Versand)" : "Product total (shipping excluded)"}: ${formatPrice(totalPrice)}`,
   ].join("\n");
 
   let customerEmailResponse: Response;
 
   try {
+    const customerHtml = await render(
+      createElement(OrderConfirmationEmail, emailProps),
+    );
     customerEmailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {

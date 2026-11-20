@@ -29,11 +29,6 @@ export type OrderConfirmationEmailProps = {
   }>;
 };
 
-const currency = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-});
-
 export function OrderConfirmationEmail({
   customerName,
   orderNumber,
@@ -42,6 +37,10 @@ export function OrderConfirmationEmail({
   items,
 }: OrderConfirmationEmailProps) {
   const isGerman = language === "de";
+  const currency = new Intl.NumberFormat(isGerman ? "de-DE" : "en-GB", {
+    style: "currency",
+    currency: "EUR",
+  });
   const totalPrice = items.reduce(
     (total, item) => total + item.unitPrice * item.quantity,
     0,
@@ -131,7 +130,7 @@ export function OrderConfirmationEmail({
               ))}
               <Hr className="my-3 border-line" />
               <Text className="text-base font-bold text-brand">
-                {isGerman ? "Produktgesamtpreis (ohne Versand): " : "Product total (shipping excluded): "}
+                {isGerman ? "Produktgesamtpreis: " : "Product total: "}
                 {currency.format(totalPrice)}
               </Text>
             </Section>

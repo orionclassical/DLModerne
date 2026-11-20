@@ -58,7 +58,7 @@ The cart is stored in the visitor's browser. Sending an order request requires a
 	```sh
 	npx supabase secrets set RESEND_API_KEY=... ORDER_TO_EMAIL=... ORDER_FROM_EMAIL=...
 	```
-4. Deploy the email functions with `npx supabase functions deploy submit-order` and `npx supabase functions deploy send-contact-message`.
+4. The customer order email is rendered from `src/emails/order-confirmation.tsx`. Deploy the email functions with `npx supabase functions deploy submit-order` and `npx supabase functions deploy send-contact-message` after changing their code or email templates.
 5. Rebuild and upload the static `out/` directory to IONOS after setting the public environment values.
 
 The order function keeps order data behind row-level security, validates submissions, limits each IP hash to five requests per 15 minutes, and stores whether the email was sent. The contact form uses the same rate limit. Never put a Supabase service-role key or Resend API key in `.env.local` or frontend code.

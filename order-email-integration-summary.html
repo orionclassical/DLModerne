@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order Email Integration - DL Moderne</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --green: #1e3a27;
+        --ink: #222222;
+        --muted: #59645d;
+        --line: #e4e9e5;
+        --paper: #fffdfb;
+        --panel: #ffffff;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.6 Arial, sans-serif;
+      }
+
+      main {
+        width: min(100% - 32px, 820px);
+        margin: 48px auto;
+      }
+
+      header {
+        padding: 28px 30px;
+        border-radius: 12px;
+        background: var(--green);
+        color: white;
+      }
+
+      h1, h2 { line-height: 1.25; }
+      h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 36px); }
+      header p { margin: 0; color: #eef4ef; }
+
+      section {
+        margin-top: 20px;
+        padding: 22px 24px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel);
+      }
+
+      h2 { margin: 0 0 12px; color: var(--green); font-size: 21px; }
+      p { margin: 8px 0; }
+      ul, ol { margin: 8px 0 0; padding-left: 22px; }
+      li { margin: 7px 0; }
+
+      code {
+        overflow-wrap: anywhere;
+        color: var(--green);
+        font: 0.92em Consolas, monospace;
+      }
+
+      .note {
+        padding: 12px 14px;
+        border-left: 4px solid var(--green);
+        background: #f3f6f3;
+      }
+
+      .muted { color: var(--muted); }
+      footer { margin: 22px 2px; color: var(--muted); font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Order email: how the connection works</h1>
+        <p>A simple guide to the code changes that send your React Email template through Supabase and Resend.</p>
+      </header>
+
+      <section>
+        <h2>What happens when checkout is submitted</h2>
+        <ol>
+          <li>The website checkout already sends the order details to the Supabase <code>submit-order</code> function.</li>
+          <li>The function checks the product IDs against the website product list and gets each product's price from that list. It does not trust a price sent by the browser.</li>
+          <li>Supabase saves the order request and calculates the product total.</li>
+          <li>The function fills <code>order-confirmation.tsx</code> with the customer's name, order number, delivery address, language, and priced items.</li>
+          <li>React Email renders the template to HTML. The function sends that HTML and a plain-text version through Resend.</li>
+        </ol>
+        <p class="note">This is still an order request. It does not take payment or confirm product availability. Shipping is not included in the displayed product total.</p>
+      </section>
+
+      <section>
+        <h2>Files changed</h2>
+        <ul>
+          <li><code>src/emails/order-confirmation.tsx</code> — the reusable English/German customer email design, including each unit price, line total, and product total.</li>
+          <li><code>supabase/functions/submit-order/index.ts</code> — renders that template, looks up trusted product prices, saves priced items, and sends the rendered customer message through Resend. The shop notification also includes the price breakdown.</li>
+          <li><code>supabase/functions/submit-order/deno.json</code> — tells the Supabase Edge Function runtime how to load React Email and compile the template's JSX.</li>
+          <li><code>README.md</code> — notes that changes to the email template require redeploying the order function.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What you need to do before receiving a real email</h2>
+        <ol>
+          <li>Make sure the Resend sender domain is verified and the Supabase secrets <code>RESEND_API_KEY</code>, <code>ORDER_FROM_EMAIL</code>, and <code>ORDER_TO_EMAIL</code> are set for your project.</li>
+          <li>From the project folder, deploy the updated function: <code>npx supabase functions deploy submit-order</code>.</li>
+          <li>Open the live DL Moderne website and submit one test checkout using an email address you can access.</li>
+          <li>Check your inbox and spam folder. If it does not arrive, check the Resend email logs and Supabase function logs.</li>
+        </ol>
+        <p class="muted">The website already calls this function, so changing only the Edge Function and email template does not require rebuilding the static website.</p>
+      </section>
+
+      <footer>This guide is a self-contained HTML file. Open it directly in any web browser.</footer>
+    </main>
+  </body>
+</html>
