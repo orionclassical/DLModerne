@@ -13,6 +13,8 @@ function parsePrice(price: string) {
 export function CartPage() {
   const { language, t } = useLanguage();
   const { items, setQuantity, removeItem } = useCart();
+  const colorLabel = (value: string) =>
+    t.collection.colors[value as keyof typeof t.collection.colors] ?? value;
 
   const cartProducts = items.flatMap((item) => {
     const product = products.find((entry) => entry.imagePath === item.productId);
@@ -76,7 +78,7 @@ export function CartPage() {
                       <h2 className="mt-1 truncate font-display text-xl font-bold text-title">
                         {product.name}
                       </h2>
-                      <p className="mt-1 font-body text-sm text-paragraph/75">{product.color}</p>
+                      <p className="mt-1 font-body text-sm text-paragraph/75">{colorLabel(product.color)}</p>
                       <p className="mt-2 font-body text-sm text-paragraph">
                         {currency.format(parsePrice(product.price))}
                       </p>

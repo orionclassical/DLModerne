@@ -209,7 +209,11 @@ export function CheckoutPage() {
                 <label className={labelClassName}>
                   {t.cart.countryRegion} *
                   <select required autoComplete="country-name" value={form.country} onChange={(event) => setForm({ ...form, country: event.target.value })} className={inputClassName}>
-                    {countries.map((country) => <option key={country} value={country}>{country}</option>)}
+                    {countries.map((country) => (
+                      <option key={country} value={country}>
+                        {t.cart.countries[country as keyof typeof t.cart.countries]}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <div className="grid gap-4 sm:grid-cols-2">
