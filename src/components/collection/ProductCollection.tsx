@@ -291,7 +291,7 @@ function CollectionProductCard({
 
   return (
     <article className="group overflow-hidden rounded-3xl border border-title/10 bg-light shadow-[0_16px_32px_rgba(18,38,28,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(18,38,28,0.12)]">
-      <a href={`/collection/${encodeURIComponent(product.code)}`} className="block">
+      <a href={`/collection/${encodeURIComponent(product.code)}.html`} className="block">
         <div className="relative h-48 overflow-hidden bg-light sm:h-44 lg:h-60">
           <div className="absolute inset-0 bg-linear-to-t from-black/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           <Image

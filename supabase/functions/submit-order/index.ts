@@ -121,7 +121,7 @@ Deno.serve(async (request) => {
     const unitPrice = product ? parsePrice(product.price) : Number.NaN;
 
     if (
-      !/^\/img\/collection\/[A-Za-z0-9._()-]+\.png$/.test(productId) ||
+      !/^\/img\/collection\/[A-Za-z0-9._() -]+\.(?:png|svg)$/i.test(productId) ||
       !product ||
       !Number.isFinite(unitPrice) ||
       unitPrice < 0 ||
