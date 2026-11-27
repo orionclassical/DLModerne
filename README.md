@@ -57,8 +57,10 @@ The cart is stored in the visitor's browser. Sending an order request requires a
 3. Verify a sender domain with Resend, then set the Edge Function secrets:
 	```sh
 	npx supabase secrets set RESEND_API_KEY=... ORDER_TO_EMAIL=... ORDER_FROM_EMAIL=...
+	e.g. npx supabase secrets set ORDER_TO_EMAIL=zevtorrentira@gmail.com
+	dl-moderne-bayong@gmx.de
 	```
-4. The customer order email is rendered from `src/emails/order-confirmation.tsx`. Deploy the email functions with `npx supabase functions deploy submit-order` and `npx supabase functions deploy send-contact-message` after changing their code or email templates.
+4. The customer confirmation is rendered from `src/emails/order-confirmation.tsx`, and the seller notification design is rendered from `src/emails/order-request.tsx`. The checkout function sends the seller notification to `ORDER_TO_EMAIL` and requires both `ORDER_TO_EMAIL` and `ORDER_FROM_EMAIL`. Email templates run inside the Supabase Edge Function, not in the static website build: after changing a template, deploy it with `npx supabase functions deploy submit-order`. The `<Preview>` component only supplies the inbox snippet; the rendered HTML body is sent as the email design.
 5. Rebuild and upload the static `out/` directory to IONOS after setting the public environment values.
 
 The order function keeps order data behind row-level security, validates submissions, limits each IP hash to five requests per 15 minutes, and stores whether the email was sent. The contact form uses the same rate limit. Never put a Supabase service-role key or Resend API key in `.env.local` or frontend code.

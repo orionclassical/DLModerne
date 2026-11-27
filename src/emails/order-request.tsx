@@ -201,34 +201,3 @@ export function OrderRequestEmail({
     </Html>
   );
 }
-
-export function OrderRequestEmailPreview() {
-  return (
-    <OrderRequestEmail
-      customerName="Maria Schneider"
-      customerEmail="maria.schneider@example.com"
-      customerPhone="+49 151 23456789"
-      orderNumber="42"
-      language="en"
-      deliveryAddress="Landgraf-philipps-Anlage 52, 64283 Darmstadt, Germany"
-      customerMessage="Please confirm whether the bag is available before arranging delivery."
-      receiveOffers
-      items={[
-        {
-          code: "BAY-001",
-          name: "Classic Bayong Bag",
-          quantity: 2,
-          unitPrice: 59,
-        },
-        {
-          code: "BAY-002",
-          name: "Mini Woven Bag",
-          quantity: 1,
-          unitPrice: 39,
-        },
-      ]}
-    />
-  );
-}
-
-export default OrderRequestEmailPreview;

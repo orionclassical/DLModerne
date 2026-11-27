@@ -116,7 +116,7 @@ export function OrderConfirmationEmail({
             </Text>
             <Section className="my-3 rounded-lg border border-solid border-line bg-white p-4">
               <Text className="font-bold text-brand">
-                {isGerman ? `Anfrage Nr. ${orderNumber}` : `Request #${orderNumber}`}
+                {isGerman ? `Anfrage Nr. ${orderNumber}` : `Request No. ${orderNumber}`}
               </Text>
               {items.map((item) => (
                 <Text

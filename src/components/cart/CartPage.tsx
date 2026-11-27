@@ -49,7 +49,7 @@ export function CartPage() {
           <h2 className="font-display text-3xl font-bold text-title">{t.cart.emptyTitle}</h2>
           <p className="mt-3 font-body text-base text-paragraph/75">{t.cart.emptyDescription}</p>
           <a
-            href="/collection.html"
+            href="/collection"
             className="mt-7 inline-flex items-center justify-center bg-title px-6 py-3 font-button text-xs tracking-[0.14em] uppercase text-white transition-opacity hover:opacity-90"
           >
             {t.cart.continueShopping}
@@ -121,7 +121,7 @@ export function CartPage() {
               ))}
             </div>
             <a
-              href="/collection.html"
+              href="/collection"
               className="mt-5 inline-block font-button text-[10px] tracking-[0.16em] uppercase text-title underline underline-offset-4"
             >
               {t.cart.continueShopping}
@@ -139,7 +139,7 @@ export function CartPage() {
                 {t.cart.orderDisclaimer}
               </p>
               <a
-                href="/checkout.html"
+                href="/checkout"
                 className="mt-6 inline-flex min-h-12 w-full items-center justify-center bg-title px-4 py-3 text-center font-button text-xs tracking-[0.14em] uppercase text-white transition-opacity hover:opacity-90"
               >
                 {t.cart.continueToCheckout}

@@ -47,9 +47,9 @@ Deno.serve(async (request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const orderFromEmail = Deno.env.get("ORDER_FROM_EMAIL");
-  const orderToEmail = Deno.env.get("ORDER_TO_EMAIL");
+  const orderToEmail = Deno.env.get("ORDER_TO_EMAIL")?.trim();
 
-  if (!supabaseUrl || !serviceRoleKey || !resendApiKey || !orderFromEmail) {
+  if (!supabaseUrl || !serviceRoleKey || !resendApiKey || !orderFromEmail || !orderToEmail) {
     console.error("Order function is missing required secrets");
     return respond(503, { error: "Order requests are temporarily unavailable" });
   }
@@ -275,6 +275,42 @@ Deno.serve(async (request) => {
     `${language === "de" ? "Produktgesamtpreis (ohne Versand)" : "Product total (shipping excluded)"}: ${formatPrice(totalPrice)}`,
   ].join("\n");
 
+  let adminEmailResponse: Response;
+  try {
+    const adminHtml = await render(
+      createElement(OrderRequestEmail, adminEmailProps),
+    );
+    adminEmailResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: `DL Moderne Bayong <${orderFromEmail}>`,
+        to: [orderToEmail],
+        reply_to: email,
+        subject: adminSubject,
+        html: adminHtml,
+        text: adminText,
+      }),
+    });
+  } catch (error) {
+    console.error("Seller order request email failed", error);
+    return respond(502, {
+      saved: true,
+      error: "The request was saved, but the seller notification could not be sent",
+    });
+  }
+
+  if (!adminEmailResponse.ok) {
+    console.error("Resend rejected the seller order request email", adminEmailResponse.status);
+    return respond(502, {
+      saved: true,
+      error: "The request was saved, but the seller notification could not be sent",
+    });
+  }
+
   let customerEmailResponse: Response;
 
   try {
@@ -310,31 +346,6 @@ Deno.serve(async (request) => {
       saved: true,
       error: "The request was saved, but the confirmation email could not be sent",
     });
-  }
-
-  if (orderToEmail && orderToEmail.trim() !== "" && orderToEmail.trim().toLowerCase() !== email.toLowerCase()) {
-    try {
-      const adminHtml = await render(
-        createElement(OrderRequestEmail, adminEmailProps),
-      );
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: `DL Moderne Bayong <${orderFromEmail}>`,
-          to: [orderToEmail],
-          reply_to: email,
-          subject: adminSubject,
-          html: adminHtml,
-          text: adminText,
-        }),
-      });
-    } catch (error) {
-      console.error("Admin notification email failed", error);
-    }
   }
 
   const { error: updateError } = await supabase

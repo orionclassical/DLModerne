@@ -143,7 +143,7 @@ export function CheckoutPage() {
         <h1 className="font-display text-4xl font-bold text-title">{t.cart.emptyTitle}</h1>
         <p className="mt-3 font-body text-base text-paragraph/75">{t.cart.emptyDescription}</p>
         <a
-          href="/cart.html"
+          href="/cart"
           className="mt-7 inline-flex min-h-12 items-center justify-center bg-title px-6 py-3 font-button text-xs tracking-[0.14em] uppercase text-white"
         >
           {t.cart.backToCart}
@@ -154,7 +154,7 @@ export function CheckoutPage() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <a href="/cart.html" className="mb-6 inline-flex items-center gap-2 font-button text-[10px] tracking-[0.14em] uppercase text-title">
+      <a href="/cart" className="mb-6 inline-flex items-center gap-2 font-button text-[10px] tracking-[0.14em] uppercase text-title">
         <ArrowLeft className="h-4 w-4" />
         {t.cart.backToCart}
       </a>
